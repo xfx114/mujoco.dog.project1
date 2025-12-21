@@ -55,7 +55,7 @@ def main():
         model = PPO.load(
             model_path, 
             env=env, 
-            learning_rate=linear_schedule(3e-4), # 重置学习率
+            learning_rate=3e-4, # 重置学习率
             ent_coef=0.0, # 保持一定的探索欲
             device="auto",
             tensorboard_log=LOG_DIR
