@@ -1,0 +1,114 @@
+<mujoco model="mg996r_dog">
+  <compiler angle="degree"/>
+  
+  <option timestep="0.005" integrator="RK4" gravity="0 0 -9.81"/>
+  
+  <default>
+    <joint armature="0.01" damping="0.5"/>
+    <geom friction="1.5 0.1 0.1" solref="0.01" solimp="0.95 0.99" density="400"/>
+    
+    <general dyntype="none" biastype="affine" 
+             gear="1" forcerange="-1.2 1.2" ctrlrange="-45 45"
+             gainprm="50" biasprm="0 -50"/>
+  </default>
+
+  <asset>
+    <material name="mat_body" rgba="0.9 0.9 0.1 1"/> 
+    <material name="mat_leg" rgba="0.1 0.1 0.1 1"/>
+    <material name="mat_floor" rgba="0.8 0.9 0.8 1" specular="0.2" shininess="0.1"/>
+    <material name="mat_target" rgba="1 0 0 1" emission="0.5"/>
+  </asset>
+
+  <worldbody>
+    <light pos="3 3 4" dir="-0.4 -0.4 -0.8" diffuse="0.7 0.7 0.8"/>
+    <geom name="floor" size="20 20 0.1" type="plane" material="mat_floor"/>
+    
+    <body name="target" pos="2 0 0.2" mocap="true">
+        <geom type="sphere" size="0.15" material="mat_target" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name="torso" pos="0 0 0.30" euler="0 0 0">
+      <joint type="free" name="root"/>
+      <geom name="body_geom" size="0.15 0.06 0.04" type="box" mass="1.0" material="mat_body"/>
+      
+      <site name="imu" pos="0 0 0" euler="0 90 0"/>
+
+      <body name="fl_hip_side" pos="0.15 0.06 0">
+        <joint name="fl_side_joint" axis="1 0 0" range="-30 30"/>
+        <geom size="0.025" type="sphere" material="mat_leg"/>
+        <body name="fl_hip" pos="0 0.04 0">
+          <joint name="fl_hip_joint" axis="0 1 0" range="-60 60"/>
+          <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+          <body name="fl_calf" pos="0 0 -0.1">
+            <joint name="fl_knee_joint" axis="0 1 0" range="-90 90"/>
+            <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+            <geom name="fl_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
+          </body>
+        </body>
+      </body>
+      
+      <body name="fr_hip_side" pos="0.15 -0.06 0">
+            <joint name="fr_side_joint" axis="1 0 0" range="-30 30"/>
+            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <body name="fr_hip" pos="0 -0.04 0">
+                <joint name="fr_hip_joint" axis="0 1 0" range="-60 60"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <body name="fr_calf" pos="0 0 -0.1">
+                    <joint name="fr_knee_joint" axis="0 1 0" range="-90 90"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom name="fr_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
+                </body>
+            </body>
+        </body>
+        
+        <body name="bl_hip_side" pos="-0.15 0.06 0">
+            <joint name="bl_side_joint" axis="1 0 0" range="-30 30"/>
+            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <body name="bl_hip" pos="0 0.04 0">
+                <joint name="bl_hip_joint" axis="0 1 0" range="-60 60"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <body name="bl_calf" pos="0 0 -0.1">
+                    <joint name="bl_knee_joint" axis="0 1 0" range="-90 90"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom name="bl_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
+                </body>
+            </body>
+        </body>
+
+        <body name="br_hip_side" pos="-0.15 -0.06 0">
+            <joint name="br_side_joint" axis="1 0 0" range="-30 30"/>
+            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <body name="br_hip" pos="0 -0.04 0">
+                <joint name="br_hip_joint" axis="0 1 0" range="-60 60"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <body name="br_calf" pos="0 0 -0.1">
+                    <joint name="br_knee_joint" axis="0 1 0" range="-90 90"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom name="br_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
+                </body>
+            </body>
+        </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="fl_s" joint="fl_side_joint"/>
+    <general name="fl_h" joint="fl_hip_joint"/>
+    <general name="fl_k" joint="fl_knee_joint"/>
+    <general name="fr_s" joint="fr_side_joint"/>
+    <general name="fr_h" joint="fr_hip_joint"/>
+    <general name="fr_k" joint="fr_knee_joint"/>
+    <general name="bl_s" joint="bl_side_joint"/>
+    <general name="bl_h" joint="bl_hip_joint"/>
+    <general name="bl_k" joint="bl_knee_joint"/>
+    <general name="br_s" joint="br_side_joint"/>
+    <general name="br_h" joint="br_hip_joint"/>
+    <general name="br_k" joint="br_knee_joint"/>
+  </actuator>
+  
+  <sensor>
+    <framequat name="torso_quat" objtype="geom" objname="body_geom"/>
+    <velocimeter name="torso_vel" site="imu"/>
+    <gyro name="torso_gyro" site="imu"/>
+  </sensor>
+</mujoco>
