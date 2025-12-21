@@ -29,33 +29,33 @@
 
     <body name="torso" pos="0 0 0.30" euler="0 0 0">
       <joint type="free" name="root"/>
-      <geom name="body_geom" size="0.15 0.06 0.04" type="box" mass="1.0" material="mat_body"/>
+      <geom name="body_geom" size="0.15 0.06 0.04" type="box" mass="1.8" material="mat_body"/>
       
       <site name="imu" pos="0 0 0" euler="0 90 0"/>
 
       <body name="fl_hip_side" pos="0.15 0.06 0">
         <joint name="fl_side_joint" axis="1 0 0" range="-30 30"/>
-        <geom size="0.025" type="sphere" material="mat_leg"/>
+        <geom size="0.025" type="sphere" material="mat_leg" mass="0.05"/>
         <body name="fl_hip" pos="0 0.04 0">
           <joint name="fl_hip_joint" axis="0 1 0" range="-60 60"/>
-          <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+          <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
           <body name="fl_calf" pos="0 0 -0.1">
             <joint name="fl_knee_joint" axis="0 1 0" range="-90 90"/>
             <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
-            <geom name="fl_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
+            <geom name="fl_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"mass="0.1"/>
           </body>
         </body>
       </body>
       
       <body name="fr_hip_side" pos="0.15 -0.06 0">
             <joint name="fr_side_joint" axis="1 0 0" range="-30 30"/>
-            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <geom size="0.025" type="sphere" material="mat_leg" mass="0.05"/>
             <body name="fr_hip" pos="0 -0.04 0">
                 <joint name="fr_hip_joint" axis="0 1 0" range="-60 60"/>
-                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                 <body name="fr_calf" pos="0 0 -0.1">
                     <joint name="fr_knee_joint" axis="0 1 0" range="-90 90"/>
-                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                     <geom name="fr_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
                 </body>
             </body>
@@ -63,13 +63,13 @@
         
         <body name="bl_hip_side" pos="-0.15 0.06 0">
             <joint name="bl_side_joint" axis="1 0 0" range="-30 30"/>
-            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <geom size="0.025" type="sphere" material="mat_leg" mass="0.05"/>
             <body name="bl_hip" pos="0 0.04 0">
                 <joint name="bl_hip_joint" axis="0 1 0" range="-60 60"/>
-                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                 <body name="bl_calf" pos="0 0 -0.1">
                     <joint name="bl_knee_joint" axis="0 1 0" range="-90 90"/>
-                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                     <geom name="bl_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
                 </body>
             </body>
@@ -77,13 +77,13 @@
 
         <body name="br_hip_side" pos="-0.15 -0.06 0">
             <joint name="br_side_joint" axis="1 0 0" range="-30 30"/>
-            <geom size="0.025" type="sphere" material="mat_leg"/>
+            <geom size="0.025" type="sphere" material="mat_leg" mass="0.05"/>
             <body name="br_hip" pos="0 -0.04 0">
                 <joint name="br_hip_joint" axis="0 1 0" range="-60 60"/>
-                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                <geom size="0.015 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                 <body name="br_calf" pos="0 0 -0.1">
                     <joint name="br_knee_joint" axis="0 1 0" range="-90 90"/>
-                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1"/>
+                    <geom size="0.01 0.04" type="capsule" material="mat_leg" fromto="0 0 0 0 0 -0.1" mass="0.1"/>
                     <geom name="br_foot" size="0.015" pos="0 0 -0.1" rgba="0.8 0.1 0.1 1"/>
                 </body>
             </body>
