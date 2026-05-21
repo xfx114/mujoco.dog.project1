@@ -7,135 +7,142 @@ import time
 import numpy as np
 import threading
 import sys
+import rclpy
+from std_msgs.msg import String
+
+import serial
+import struct
 
 # --- 🎮 模型仓库 🎮 ---
 MODELS = {
     "chase": {"model": "dog_walker", "vec": "vec_normalize_dog.pkl"},   
     "sit":   {"model": "dog_sit",    "vec": "vec_normalize_sit.pkl"},   
-    "stand": {"model": "dog_stand",  "vec": "vec_normalize_stand.pkl"}  
+    "stand": {"model": "dog_stand",  "vec": "vec_normalize_stand.pkl"},
+    "walk":  {"model": "dog_walk",   "vec": "vec_normalize_walk.pkl"}  
 }
 XML_PATH = "dog.xml"
-
-# 全局变量
-current_command = "chase"
-lock = threading.Lock()
-
-# 🔥 新增：是否开启 Sim2Real (地狱模式)
-# 如果想要展示完美的追球，建议设为 False
 USE_SIM2REAL = False 
 
-def input_thread():
+current_command = "stand"
+lock = threading.Lock()
+
+# 🌟 串口初始化 (非阻塞)
+try:
+    ser = serial.Serial('/dev/ttyUSB0', baudrate=115200, timeout=0)
+    print("✅ 串口连接成功！神经通路已搭通。")
+except Exception as e:
+    print(f"⚠️ 串口连接失败，转为纯仿真模式。原因: {e}")
+    ser = None
+
+def ros_listener_thread():
     global current_command
-    print("\n🎮 指令台就绪！(点击这里输入)")
-    print("----------------------------")
-    print("按 [1] -> 🐕 追球 (使用旧模型)")
-    print("按 [2] -> 🧘 坐下 (使用新模型)")
-    print("按 [3] -> 🧍 站立 (使用新模型)")
-    print("按 [q] -> ❌ 退出")
-    print("----------------------------\n")
+    rclpy.init()
+    node = rclpy.create_node('dog_brain_receiver')
     
-    while True:
-        cmd = input()
+    def cmd_callback(msg):
+        global current_command
         with lock:
-            if cmd == '1': current_command = "chase"
-            elif cmd == '2': current_command = "sit"
-            elif cmd == '3': current_command = "stand"
-            elif cmd == 'q': os._exit(0)
-            print(f"👉 收到指令: {current_command}")
+            if msg.data in ["chase", "sit", "stand", "walk", "turn_left", "turn_right"]:
+                current_command = msg.data
+                print(f"📡 接收到视觉指令: {current_command}")
+                
+    node.create_subscription(String, '/dog_cmd', cmd_callback, 10)
+    print("\n📡 ROS 2 脑波接收器启动，等待视觉指令...")
+    rclpy.spin(node)
 
 def main():
-    print("🧠 正在加载所有模型...")
-    loaded_brains = {}     # 存模型 (Policy)
-    loaded_vecs = {}       # 🔥 新增：存眼镜 (Normalizer)
-    
-    # 创建一个空环境用来加载参数
-    dummy_env = DummyVecEnv([lambda: DogEnv(xml_path=XML_PATH, render_mode="human", task="chase")])
+    print("🧠 正在加载神经网络模型...")
+    loaded_brains = {}     
+    loaded_vecs = {}       
     
     for task_name, paths in MODELS.items():
         if os.path.exists(paths["model"] + ".zip"):
             print(f"  - 加载 {task_name} ... ", end="")
             try:
-                # 1. 加载标准化参数 (眼镜)
+                temp_env = DummyVecEnv([lambda t=task_name: DogEnv(xml_path=XML_PATH, task=t)])
                 if os.path.exists(paths["vec"]):
-                    # 注意：我们要把这个 env 存下来，因为它是标准化数据的关键！
-                    vec_env = VecNormalize.load(paths["vec"], dummy_env)
+                    vec_env = VecNormalize.load(paths["vec"], temp_env)
                     vec_env.training = False
                     vec_env.norm_reward = False
                     loaded_vecs[task_name] = vec_env
                 else:
-                    loaded_vecs[task_name] = None # 裸眼模式
+                    loaded_vecs[task_name] = None 
                 
-                # 2. 加载模型 (大脑)
-                # 注意：这里传入 env 只是为了让 pytorch 初始化 layer，真正的 obs 处理在后面
                 model = PPO.load(paths["model"], env=loaded_vecs[task_name], device="cpu")
                 loaded_brains[task_name] = model
                 print("✅ 成功")
             except Exception as e:
                 print(f"❌ 失败 ({e})")
-        else:
-            if task_name == "chase":
-                print(f"❌ 严重错误：找不到 {paths['model']}.zip！你的旧模型去哪了？")
-            else:
-                print(f"  - ⚠️  {task_name} 模型未找到 (还没训练？)")
 
-    if "chase" not in loaded_brains:
-        print("❌ 无法启动：核心的'追球'模型缺失！")
-        return
-
-    # 启动监听线程
-    t = threading.Thread(target=input_thread)
+    t = threading.Thread(target=ros_listener_thread)
     t.daemon = True
     t.start()
 
-    # 3. 启动演示环境
-    # 🔥 注意：这里设置 use_sim2real=USE_SIM2REAL，保持和 play_dog.py 一致
     real_env = DummyVecEnv([lambda: DogEnv(xml_path=XML_PATH, render_mode="human", task="chase", use_sim2real=USE_SIM2REAL)])
-    raw_obs = real_env.reset() # 这里的 obs 是【原始数据】
+    raw_obs = real_env.reset() 
     
-    print("\n🚀 狗狗启动！默认执行：追球")
-    
+    # 🌟 机器狗 12 个舵机的零位基础角度
+    stand_pos = np.array([0.0, 0.3, -0.6] * 4)
+
+    print("\n🚀 狗狗启动！请在摄像头前比划手势。")
     try:
         while True:
             with lock:
                 task = current_command
             
-            brain = loaded_brains.get(task)
-            vec_env = loaded_vecs.get(task)
+            actual_task = "chase" if task in ["turn_left", "turn_right"] else task
+            brain = loaded_brains.get(actual_task)
+            vec_env = loaded_vecs.get(actual_task)
             
             if brain:
-                # 🔥🔥 核心修复 🔥🔥
-                # 如果这个任务有对应的标准化参数，必须先对 raw_obs 进行标准化！
+                obs_for_model = raw_obs.copy() 
                 if vec_env is not None:
-                    # 使用对应任务的眼镜来处理数据
-                    norm_obs = vec_env.normalize_obs(raw_obs)
+                    norm_obs = vec_env.normalize_obs(obs_for_model)
                 else:
-                    norm_obs = raw_obs
+                    norm_obs = obs_for_model
 
-                # 把处理过的数据喂给大脑
+                if task == "turn_left":   norm_obs[0, -2:] = [0.0, 3.0]
+                elif task == "turn_right": norm_obs[0, -2:] = [0.0, -3.0]
+                elif task == "walk":       norm_obs[0, -2:] = [3.0, 0.0]  
+
+                # 推理得出 [-1.0, 1.0] 的动作
                 action, _ = brain.predict(norm_obs, deterministic=True)
+
+                # ====================================================
+                # 🚀 Sim2Real：封包发送环节
+                # ====================================================
+                if ser is not None:
+                    try:
+                        # 1. 算出 12 个关节的真实弧度
+                        target_angle_rad = stand_pos + action[0] * 0.5 
+                        
+                        # 2. 弧度转角度 (与 STM32 中的解析相匹配)
+                        target_angle_deg = np.degrees(target_angle_rad)
+                        
+                        # 3. 数据打包：按小端序打包 12 个 float 浮点数 (占 48 字节)
+                        data_bytes = struct.pack('<12f', *target_angle_deg)
+                        
+                        # 4. 拼接帧头 0xAA 0x55 和帧尾 0x0D 0x0A (总计 52 字节)
+                        frame = b'\xAA\x55' + data_bytes + b'\x0D\x0A'
+                        ser.write(frame)
+                    except Exception as e:
+                        pass
+                # ====================================================
             else:
                 action = [np.zeros(12)]
             
-            # 执行动作
-           # ... (在 real_env.step(action) 之后) ...
-            
             raw_obs, reward, done, info = real_env.step(action)
-            
-            # 从 info 里提取真实值 (VecEnv 返回的是列表，所以取 [0])
-            current_info = info[0]
-            
-            real_up = current_info.get("up_vec", 0.0)  # 获取刚才加进去的值
-            real_h  = current_info.get("height", 0.0)
-            
-            # 打印出来
-            print(f"\r🐕 任务: {task:<6} | ⬆️ Up(Env): {real_up:.3f} | 📏 高度: {real_h:.2f}", end="")
             real_env.render()
-            time.sleep(0.02)
+            
+            # 控制频率 50Hz (20ms)，严丝合缝匹配现实 PWM 频率
+            time.sleep(0.02) 
 
     except KeyboardInterrupt:
         pass
     finally:
         real_env.close()
+        if ser is not None:
+            ser.close()
 
 if __name__ == "__main__":
     main()
